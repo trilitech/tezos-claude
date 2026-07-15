@@ -11,7 +11,8 @@ on demand — keeping the per-turn context small.
 naming a new branch.
 
 **Why:** defines the team's `--author` flag, MR checklist entries, Linear
-linkage, GitLab `glab` usage, and branch-prefix rule.
+linkage, GitLab `glab` usage, branch-prefix rule, and the tezosx release
+backport rule (cherry-pick MR to `tezosx-athena`).
 
 ## `.claude/mr-template.md`
 

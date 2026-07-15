@@ -37,3 +37,4 @@ Make sure to read our Contributing guide (https://octez.tezos.com/docs/developer
 - [ ] For new features and bug fixes, add an item in the appropriate changelog. Find the most relevant `CHANGES*` file for the component being modified. **This is mandatory — do not create the MR without a changelog entry.**
 - [ ] Select suitable reviewers using the `Reviewers` field below.
 - [ ] Select as `Assignee` the next person who should [take action on that MR](https://octez.tezos.com/docs/developer/contributing.html#merge-request-assignees-field)
+- [ ] If this change must ship in the tezosx release, plan a backport MR to `tezosx-athena` (cherry-pick after this MR merges — see `.claude/conventions.md`)
