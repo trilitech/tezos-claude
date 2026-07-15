@@ -13,6 +13,16 @@ naming a new branch.
 **Why:** defines the team's `--author` flag, MR checklist entries, Linear
 linkage, GitLab `glab` usage, and branch-prefix rule.
 
+## `.claude/testing.md`
+
+**When to read:** before adding a new test — unit, `tezt`, or
+property-based.
+
+**Why:** requires an evaluation phase to detect redundancy first —
+whether the coverage already exists, whether to extend an existing
+test instead of writing a new one, and whether several tests already
+exercise the same code path.
+
 ## `.claude/mr-template.md`
 
 **When to read:** when you are about to draft or update an MR description.
