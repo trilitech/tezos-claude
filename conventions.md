@@ -77,6 +77,31 @@ Each entry must:
   section so operators and releasers can gate upgrades on it without
   reading every bullet.
 
+## Backporting to the tezosx release (`tezosx-athena`)
+
+The tezosx release ships from the `tezosx-athena` branch, **not** from
+`master`. A change merged to `master` is **not** in the tezosx release
+until it is backported there. Backport only when the change is meant to
+ship in tezosx — this is a per-MR decision by the author/reviewer, not
+automatic.
+
+Mechanism: **a separate cherry-pick MR targeting `tezosx-athena`**,
+opened after the original MR merges to `master`.
+
+1. After the source MR merges, cherry-pick its commits onto a branch
+   off `tezosx-athena` (e.g. `<CLAUDE_BRANCH_PREFIX>@backport-<topic>`).
+2. Resolve conflicts against the older branch state; keep the cherry-pick
+   focused on the backported change (no unrelated drift).
+3. Open the backport MR with `glab-mr.sh create <body-file> --base tezosx-athena`
+   (see § `glab` usage). Reference the original MR in the description
+   (`Backport of !<id>`) so the two are linked.
+4. The backport carries its own changelog entry and links the same
+   Linear issue with `Contributes:` (the original MR already `Closes:`
+   it).
+
+If a merged MR should be in tezosx but has no backport MR yet, flag it
+rather than assuming it will be picked up automatically.
+
 ## Repository hosting
 
 Upstream lives on GitLab. Use the `glab` CLI; ask the engineer to

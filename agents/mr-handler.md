@@ -22,7 +22,7 @@ These are authoritative.
 Invoker provides (or relies on defaults):
 
 - **Branch** — default: current branch via `git branch --show-current`.
-- **Base branch** — default: `master`. For stacked MRs, the invoker should specify the previous MR's branch.
+- **Base branch** — default: `master`. For stacked MRs, the invoker should specify the previous MR's branch. When the base is `tezosx-athena`, treat this as a **backport MR** (see § Backport MRs).
 - **Spec / RFC URL + Linear ticket** — optional but recommended; surface above `# What` as the `Spec:` line and the Linear keyword line (`Closes:` / `Fixes:` / `Contributes:`) per `.claude/mr-template.md`.
 - **Stacked-MR context** — previous MR ID/URL if applicable, for `Previous:` / `Next:` cross-refs above `# What`.
 - **Iteration context** — optional notes (e.g. "deferred Issues to call out in `# How`").
@@ -36,7 +36,7 @@ Invoker provides (or relies on defaults):
    - Result(s) → **update** the existing MR (use its ID).
    - No result → **create** a new MR.
 3. **Gather context.** `git log <base>..HEAD`, `git diff <base>..HEAD --stat`. Parse Linear ticket ID from branch name pattern (`pec@<project>@<topic>`) if present.
-4. **Draft the description** per `.claude/mr-template.md` and the description conventions in `.claude/conventions.md` (§ Description conventions).
+4. **Draft the description** per `.claude/mr-template.md` and the description conventions in `.claude/conventions.md` (§ Description conventions). If this is a backport MR (base `tezosx-athena`), apply § Backport MRs.
 5. **Write to a body file** at `/tmp/claude-mr-body-<ticket-or-branch>.md` (the `claude-mr-body-` prefix matches the scoped allowlist rule).
 6. **Dispatch via the wrapper script:**
    - create: `.claude/scripts/glab-mr.sh create <body-file> [--title <title>] [--base <base>] [--reviewer <a,b>] [--assignee <a,b>]`
@@ -56,6 +56,25 @@ When the invoker did not supply reviewers, build a ranked shortlist using `glab`
 3. **Map to usernames.** Translate git author names to GitLab usernames where possible. If a username can't be resolved confidently, keep the display name and flag it for the invoker.
 4. **Restrict to project members.** Only keep candidates who are members of the project (including inherited members). URL-encode the path (`tezos/tezos` → `tezos%2Ftezos`) and, per candidate, run `glab api "projects/tezos%2Ftezos/members/all?query=<name-or-username>"`; keep the candidate only on a match (`username` first, then `name`). Drop non-members. If filtering removes everyone, say so and skip the suggestion rather than proposing non-members.
 5. **Surface, don't assign.** Deduplicate, drop the current user, and present the top 5–8 member candidates with a one-line reason each (e.g. "wrote 60% of `src/foo.ml`", "reviewed !12345 on the same module"). Return this list to the invoker for selection. Once the invoker picks, assignment runs via the wrapper script's `--reviewer`/`--assignee` flags (picks become **both** reviewers and assignees).
+
+## Backport MRs
+
+When the base branch is `tezosx-athena`, this MR backports an
+already-merged change into the tezosx release (see § Backporting to
+the tezosx release in `.claude/conventions.md`). Adapt accordingly:
+
+- **Base.** Pass `--base tezosx-athena` to `glab-mr.sh create`.
+- **Link the original.** Ask the invoker for the original MR ID if not
+  supplied, and put `Backport of !<id>` in the description above
+  `# What`.
+- **Linear keyword.** Use `Contributes:` (not `Closes:`/`Fixes:`) — the
+  original MR already closes the issue; the backport contributes to it.
+- **Diff context.** Gather context against the backport base:
+  `git log tezosx-athena..HEAD`, `git diff tezosx-athena..HEAD --stat`.
+  In `# What`/`# How`, note that the change is a cherry-pick and call
+  out any conflict resolution or adaptation made for the older branch.
+- **Changelog.** The backport carries its own changelog entry (do not
+  assume the original's entry applies to the release branch).
 
 ## Critical rules
 
