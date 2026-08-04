@@ -53,10 +53,10 @@ Layout (metadata block, sections, blank-line spacing) is defined by
 
 ## Changelog
 
-Every MR must add an entry to the relevant `CHANGES*` file (find the
-one closest to the component being modified). Do not open the MR
-without a changelog entry — this matches the mandatory checkbox in
-`.claude/mr-template.md`.
+Every MR must add a file entry to the relevant `.changes/*` subfolder (find the
+one closest to the component being modified) with the name being the
+MR number on Gitlab. So first you need to create the MR on Gitlab
+get the number and use it for the changelog entry.
 
 Each entry must:
 
