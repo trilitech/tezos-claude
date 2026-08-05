@@ -77,6 +77,22 @@ Each entry must:
   section so operators and releasers can gate upgrades on it without
   reading every bullet.
 
+## Post-push MR consistency check
+
+After pushing a branch (directly with `git push` or indirectly via
+`.claude/scripts/glab-mr.sh`), launch the `mr-consistency` subagent on
+that branch to verify the MR still matches what was pushed: description
+vs. actual diff, commit messages vs. their changes, template structure,
+Linear line, and changelog entry.
+
+- Run it as a background subagent — do not block on it; surface its
+  findings to the engineer when they arrive.
+- If the subagent reports no MR for the branch, nothing to do — the
+  check applies once an MR exists (including the push performed by
+  `glab-mr.sh create`).
+- Findings are reported, not auto-fixed. Propose fixes to the engineer;
+  only apply them when asked.
+
 ## Backporting to the tezosx release (`tezosx-athena`)
 
 The tezosx release ships from the `tezosx-athena` branch, **not** from
