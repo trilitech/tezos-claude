@@ -7,12 +7,14 @@ on demand — keeping the per-turn context small.
 
 ## `.claude/conventions.md`
 
-**When to read:** before creating a commit, opening or updating an MR, or
-naming a new branch.
+**When to read:** before creating a commit, opening or updating an MR,
+naming a new branch, or pushing a branch.
 
 **Why:** defines the team's `--author` flag, MR checklist entries, Linear
-linkage, GitLab `glab` usage, branch-prefix rule, and the tezosx release
-backport rule (cherry-pick MR to `tezosx-athena`).
+linkage, GitLab `glab` usage, branch-prefix rule, the post-push MR
+consistency check (launch the `mr-consistency` subagent after every
+push), and the tezosx release backport rule (cherry-pick MR to
+`tezosx-athena`).
 
 ## `.claude/testing.md`
 
