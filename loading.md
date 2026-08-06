@@ -24,6 +24,16 @@ whether the coverage already exists, whether to extend an existing
 test instead of writing a new one, and whether several tests already
 exercise the same code path.
 
+## `.claude/models.md`
+
+**When to read:** when choosing which Claude model or effort level to
+use — for a session (`/model`), a new subagent definition, a workflow
+stage, or an API-calling script.
+
+**Why:** maps task types (protocol work, review, MR text, mechanical
+sweeps) to models and effort levels, with cost figures and rules of
+thumb.
+
 ## `.claude/mr-template.md`
 
 **When to read:** when you are about to draft or update an MR description.
