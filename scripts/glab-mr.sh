@@ -84,7 +84,7 @@ case "$action" in
             --head "$repo"
             --target-branch "$base"
             --title "$title"
-            --description-file "$body_file"
+            --description "$(cat "$body_file")"
             -R "$repo"
         )
         [[ -n "$reviewer" ]] && create_args+=(--reviewer "$reviewer")
