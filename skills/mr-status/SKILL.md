@@ -1,6 +1,6 @@
 ---
 name: mr-status
-description: Produce a status report on the user's open GitLab MRs on tezos/tezos — bucketed by Needs work / In review / Approved / On merge train / Draft, with rebase state, review status, and next-move advice. Invoke when the user asks for an MR status update, "where are my MRs", "what's blocked on me", or a dashboard / Firefox view of the same.
+description: Produce a status report on the user's open GitLab MRs on nomadic-labs/private/tezos — bucketed by Needs work / In review / Approved / On merge train / Draft, with rebase state, review status, and next-move advice. Invoke when the user asks for an MR status update, "where are my MRs", "what's blocked on me", or a dashboard / Firefox view of the same.
 ---
 
 # MR status update
@@ -10,7 +10,7 @@ Produce a status report on the user's open MRs.
 ## Default scope
 
 All open MRs (ready + draft) authored by the assistant on
-`tezos/tezos`. Narrow the scope only if the engineer asks (one branch,
+`nomadic-labs/private/tezos`. Narrow the scope only if the engineer asks (one branch,
 one Linear project, one stack).
 
 ## Default output channel
@@ -22,8 +22,8 @@ engineer asks for a webpage / dashboard / Firefox view. See
 ## Data sources
 
 All queries via `glab api`. The assistant's GitLab user id is
-`33185120` (`SylvainAssistant`); the `tezos/tezos` project id is
-`3836952`. For a different author, resolve via
+`33185120` (`SylvainAssistant`); the `nomadic-labs/private/tezos` project id is
+`9416030`. For a different author, resolve via
 `/users?username=<name>`.
 
 1. **List MRs**:

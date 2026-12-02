@@ -13,9 +13,9 @@ finding and posts comments to GitLab.
 
 `/mr-review <MR-URL>`
 
-Example: `/mr-review https://gitlab.com/tezos/tezos/-/merge_requests/21875`
+Example: `/mr-review https://gitlab.com/nomadic-labs/private/tezos/-/merge_requests/21875`
 
-The URL is the single source of truth: host, project (`tezos/tezos`), and MR ID
+The URL is the single source of truth: host, project, and MR ID
 (`21875`) are all extracted from it. Reject any input that doesn't match
 `https?://<host>/<project-path>/-/merge_requests/<id>` and ask for a full URL.
 

@@ -26,14 +26,14 @@ Invoker provides (or relies on defaults):
 
 - **Branch** — default: current branch via `git branch --show-current`.
 - **MR ID** — optional; otherwise resolve with
-  `glab mr list --source-branch "<branch>" -R tezos/tezos`. No MR found →
+  `glab mr list --source-branch "<branch>" -R nomadic-labs/private/tezos`. No MR found →
   report "no MR for this branch" and stop (nothing to check).
 - **Base branch** — default: the MR's `target_branch` from
-  `glab mr view <id> -R tezos/tezos --output json`.
+  `glab mr view <id> -R nomadic-labs/private/tezos --output json`.
 
 ## Procedure
 
-1. **Fetch the MR.** `glab mr view <id> -R tezos/tezos --output json`
+1. **Fetch the MR.** `glab mr view <id> -R nomadic-labs/private/tezos --output json`
    (parse with `jq`, not `python3 -c`): title, description, target branch,
    state. Skip closed/merged MRs.
 2. **Gather branch truth.** `git log <base>..HEAD` (full messages),

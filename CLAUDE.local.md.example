@@ -2,3 +2,5 @@
 
 CLAUDE_COMMIT_AUTHOR = "<Your Name>'s Assistant <your-agent-handle@nomadic-labs.com>"
 CLAUDE_BRANCH_PREFIX = "<your-gitlab-handle>"
+# Optional: name of your local remote for nomadic-labs/private/tezos, if glab-mr.sh cannot auto-detect it
+# CLAUDE_MR_REMOTE = "<remote-name>"
