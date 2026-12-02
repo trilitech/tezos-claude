@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create or update a GitLab MR — single entry point.
 #
-# Centralizes the `-R tezos/tezos`, `--head tezos/tezos`, and body-file
+# Centralizes the `-R`, `--head`, and body-file
 # conventions so MR create/update operations can be covered by one Bash
 # allowlist rule (`Bash(./.claude/scripts/glab-mr.sh:*)`). Pair with the
 # scoped body-file rule (`Write(/tmp/claude-mr-body-*.md)`) for a
@@ -13,15 +13,34 @@
 #
 # Defaults:
 #   <base>  = master
-#   <repo>  = tezos/tezos
+#   <repo>  = nomadic-labs/private/tezos
 #   <title> = latest commit subject (only for `create`)
 #
 # `--reviewer` / `--assignee` take comma-separated GitLab usernames and are
 # passed straight through to `glab`. Omit them to leave the fields untouched.
 #
-# `create` pushes the current branch to `origin` before opening the MR.
+# `create` pushes the current branch to the local remote whose URL points at
+# <repo> (whatever it is named), or to $CLAUDE_MR_REMOTE if set.
 
 set -euo pipefail
+
+DEFAULT_REPO="nomadic-labs/private/tezos"
+
+# Name of the local remote pointing at $1 (ssh or https form).
+find_remote() {
+    local repo="$1" name url
+    if [[ -n "${CLAUDE_MR_REMOTE:-}" ]]; then
+        echo "$CLAUDE_MR_REMOTE"; return 0
+    fi
+    while read -r name url; do
+        url="${url%.git}"
+        if [[ "$url" == *"gitlab.com:$repo" || "$url" == *"gitlab.com/$repo" ]]; then
+            echo "$name"; return 0
+        fi
+    done < <(git remote -v | awk '$3=="(push)" {print $1, $2}')
+    echo "no local remote points at $repo; add one or set CLAUDE_MR_REMOTE" >&2
+    return 1
+}
 
 usage() {
     cat >&2 <<EOF
@@ -40,7 +59,7 @@ case "$action" in
         body_file="$1"; shift
         title=""
         base="master"
-        repo="tezos/tezos"
+        repo="$DEFAULT_REPO"
         reviewer=""
         assignee=""
         while [[ $# -gt 0 ]]; do
@@ -59,12 +78,13 @@ case "$action" in
         if [[ -z "$title" ]]; then
             title="$(git log -1 --pretty=format:%s)"
         fi
-        git push -u origin "$branch"
+        remote="$(find_remote "$repo")"
+        git push -u "$remote" "$branch"
         create_args=(
-            --head tezos/tezos
+            --head "$repo"
             --target-branch "$base"
             --title "$title"
-            --description-file "$body_file"
+            --description "$(cat "$body_file")"
             -R "$repo"
         )
         [[ -n "$reviewer" ]] && create_args+=(--reviewer "$reviewer")
@@ -75,7 +95,7 @@ case "$action" in
         [[ $# -ge 2 ]] || usage
         mr_id="$1"; shift
         body_file="$1"; shift
-        repo="tezos/tezos"
+        repo="$DEFAULT_REPO"
         reviewer=""
         assignee=""
         while [[ $# -gt 0 ]]; do

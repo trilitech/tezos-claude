@@ -120,7 +120,7 @@ rather than assuming it will be picked up automatically.
 
 ## Repository hosting
 
-Upstream lives on GitLab. Use the `glab` CLI; ask the engineer to
+All development happens on `nomadic-labs/private/tezos` (GitLab). Never push branches or open MRs on `tezos/tezos`: its `master` is a mirror of the private repo's `master`, maintained by other tools. Use the `glab` CLI; ask the engineer to
 install it if missing.
 
 ### `glab` usage
@@ -128,19 +128,18 @@ install it if missing.
 - **Creating or updating an MR.** Write the description to a body
   file at `/tmp/claude-mr-body-<id>.md` (the prefix matches the
   scoped allowlist rule) and run `.claude/scripts/glab-mr.sh`:
-    - Create: `glab-mr.sh create <body-file> [--title T] [--base B] [--repo R]` — pushes the current branch to `origin`, then opens the MR with `--head tezos/tezos`.
+    - Create: `glab-mr.sh create <body-file> [--title T] [--base B] [--repo R]` — pushes the current branch to the local remote pointing at `nomadic-labs/private/tezos` (any name; override with `CLAUDE_MR_REMOTE`), then opens the MR on `nomadic-labs/private/tezos` with `--head`.
     - Update: `glab-mr.sh update <mr-id> <body-file> [--repo R]` — replaces the description.
 
-  The script wraps the `-R tezos/tezos` / `--head tezos/tezos` / body-file conventions. The team-shared `.claude/settings.json` allowlist covers both the script invocation and the body-file write under `/tmp/claude-mr-body-*` for all contributors. Do not use inline heredocs: `<<'EOF'` mangles bodies that contain backticks (the fix is *not* to escape them — single quotes preserve `\`` literally, leaving backslashes in the rendered description).
+  The script wraps the `-R` / `--head` / body-file conventions. The team-shared `.claude/settings.json` allowlist covers both the script invocation and the body-file write under `/tmp/claude-mr-body-*` for all contributors. Do not use inline heredocs: `<<'EOF'` mangles bodies that contain backticks (the fix is *not* to escape them — single quotes preserve `\`` literally, leaving backslashes in the rendered description).
 - **Reading JSON output.** Use `jq -r '.field'` on
   `glab ... --output json`. Do not invoke `python3 -c` for ad-hoc
   parsing.
-- **Cross-fork pitfall.** Always pass `--head tezos/tezos` to
-  `glab mr create`. Without it, glab auto-detects the fork
-  relationship between `origin` (tezos/tezos) and `nl`
-  (nomadic-labs/tezos) and resolves the source project as the fork
-  even when the branch was pushed to `origin`, so the MR ends up
-  pointing at a non-existent branch on `nomadic-labs/tezos`.
+- **Cross-fork pitfall.** Always pass `--head nomadic-labs/private/tezos`
+  to `glab mr create` (the script does). The project is a fork of
+  `tezos/tezos`, so without `--head` glab may resolve the source
+  project to a different project than the one the branch was pushed
+  to, and the MR ends up pointing at a non-existent branch.
 
 ## Branch naming
 

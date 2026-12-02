@@ -11,7 +11,7 @@ Draft and dispatch a GitLab MR for the current branch, following project convent
 
 ## Read first
 
-- `.claude/conventions.md` — MR workflow (push to `origin` → `tezos/tezos`, `--head tezos/tezos`, body via file)
+- `.claude/conventions.md` — MR workflow (target project, push remote, body via file; all handled by `glab-mr.sh`)
 - `.claude/mr-template.md` — the description template (`# What / # Why / # How / # Manually Testing`)
 - `.claude/CLAUDE.md` (it `@`-imports `AGENTS.md`) — project rules
 
@@ -32,7 +32,7 @@ Invoker provides (or relies on defaults):
 ## Procedure
 
 1. **Verify state.** `git status` clean, commits exist between base and HEAD, current branch as expected.
-2. **Detect mode** (when mode = auto): `glab mr list --source-branch "$(git branch --show-current)" -R tezos/tezos`.
+2. **Detect mode** (when mode = auto): `glab mr list --source-branch "$(git branch --show-current)" -R nomadic-labs/private/tezos`.
    - Result(s) → **update** the existing MR (use its ID).
    - No result → **create** a new MR.
 3. **Gather context.** `git log <base>..HEAD`, `git diff <base>..HEAD --stat`. Parse Linear ticket ID from branch name pattern (`pec@<project>@<topic>`) if present.
@@ -52,9 +52,9 @@ Invoker provides (or relies on defaults):
 When the invoker did not supply reviewers, build a ranked shortlist using `glab` only (no MCP):
 
 1. **Authorship signal.** For each significantly changed file (`git diff <base>..HEAD --stat`), run `git log --format=%aN -- <file>` and aggregate the top contributors. Exclude the current user (`git config user.name` / `user.email`).
-2. **Thematic signal.** Find a few recent merged MRs in the same area: `glab mr list --state merged --search "<keywords>" -R tezos/tezos`, using keywords from the MR title and the most-touched directory names. Inspect each with `glab mr view <iid> -R tezos/tezos -F json` and collect their authors and reviewers.
+2. **Thematic signal.** Find a few recent merged MRs in the same area: `glab mr list --state merged --search "<keywords>" -R nomadic-labs/private/tezos`, using keywords from the MR title and the most-touched directory names. Inspect each with `glab mr view <iid> -R nomadic-labs/private/tezos -F json` and collect their authors and reviewers.
 3. **Map to usernames.** Translate git author names to GitLab usernames where possible. If a username can't be resolved confidently, keep the display name and flag it for the invoker.
-4. **Restrict to project members.** Only keep candidates who are members of the project (including inherited members). URL-encode the path (`tezos/tezos` → `tezos%2Ftezos`) and, per candidate, run `glab api "projects/tezos%2Ftezos/members/all?query=<name-or-username>"`; keep the candidate only on a match (`username` first, then `name`). Drop non-members. If filtering removes everyone, say so and skip the suggestion rather than proposing non-members.
+4. **Restrict to project members.** Only keep candidates who are members of the project (including inherited members). URL-encode the path (`nomadic-labs/private/tezos` → `nomadic-labs%2Fprivate%2Ftezos`) and, per candidate, run `glab api "projects/nomadic-labs%2Fprivate%2Ftezos/members/all?query=<name-or-username>"`; keep the candidate only on a match (`username` first, then `name`). Drop non-members. If filtering removes everyone, say so and skip the suggestion rather than proposing non-members.
 5. **Surface, don't assign.** Deduplicate, drop the current user, and present the top 5–8 member candidates with a one-line reason each (e.g. "wrote 60% of `src/foo.ml`", "reviewed !12345 on the same module"). Return this list to the invoker for selection. Once the invoker picks, assignment runs via the wrapper script's `--reviewer`/`--assignee` flags (picks become **both** reviewers and assignees).
 
 ## Backport MRs

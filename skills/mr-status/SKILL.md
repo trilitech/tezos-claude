@@ -1,6 +1,6 @@
 ---
 name: mr-status
-description: Produce a status report on the user's open GitLab MRs on tezos/tezos — bucketed by Needs work / In review / Approved / On merge train / Draft, with rebase state, review status, and next-move advice. Invoke when the user asks for an MR status update, "where are my MRs", "what's blocked on me", or a dashboard / Firefox view of the same.
+description: Produce a status report on the user's open GitLab MRs on nomadic-labs/private/tezos — bucketed by Needs work / In review / Approved / On merge train / Draft, with rebase state, review status, and next-move advice. Invoke when the user asks for an MR status update, "where are my MRs", "what's blocked on me", or a dashboard / Firefox view of the same.
 ---
 
 # MR status update
@@ -10,7 +10,7 @@ Produce a status report on the user's open MRs.
 ## Default scope
 
 All open MRs (ready + draft) authored by the assistant on
-`tezos/tezos`. Narrow the scope only if the engineer asks (one branch,
+`nomadic-labs/private/tezos`. Narrow the scope only if the engineer asks (one branch,
 one Linear project, one stack).
 
 ## Default output channel
@@ -22,8 +22,8 @@ engineer asks for a webpage / dashboard / Firefox view. See
 ## Data sources
 
 All queries via `glab api`. The assistant's GitLab user id is
-`33185120` (`SylvainAssistant`); the `tezos/tezos` project id is
-`3836952`. For a different author, resolve via
+`33185120` (`SylvainAssistant`); the `nomadic-labs/private/tezos` project id is
+`9416030`. For a different author, resolve via
 `/users?username=<name>`.
 
 1. **List MRs**:
@@ -35,7 +35,7 @@ All queries via `glab api`. The assistant's GitLab user id is
 2. **Per-MR detail** — needed for every MR in the list:
 
     ```bash
-    glab api "/projects/3836952/merge_requests/<iid>?include_diverged_commits_count=true"
+    glab api "/projects/9416030/merge_requests/<iid>?include_diverged_commits_count=true"
     ```
 
 3. **Approvals** — needed for every ready (non-draft) MR to detect
@@ -44,7 +44,7 @@ All queries via `glab api`. The assistant's GitLab user id is
    means 2+ approvals received:
 
     ```bash
-    glab api "/projects/3836952/merge_requests/<iid>/approval_state"
+    glab api "/projects/9416030/merge_requests/<iid>/approval_state"
     ```
 
    The shorter `/approvals` endpoint also works (`approved_by | length
@@ -55,7 +55,7 @@ All queries via `glab api`. The assistant's GitLab user id is
    `blocking_discussions_resolved` is false:
 
     ```bash
-    glab api "/projects/3836952/merge_requests/<iid>/discussions?per_page=50"
+    glab api "/projects/9416030/merge_requests/<iid>/discussions?per_page=50"
     ```
 
 5. **Merge train** — one call, fetches every car across all target
@@ -64,7 +64,7 @@ All queries via `glab api`. The assistant's GitLab user id is
    are landed and can be ignored):
 
     ```bash
-    glab api "/projects/3836952/merge_trains?per_page=100" \
+    glab api "/projects/9416030/merge_trains?per_page=100" \
       | jq '[.[] | select(.status != "merged")
                 | {iid: .merge_request.iid, status, created_at, target_branch}]'
     ```
@@ -217,7 +217,7 @@ To regenerate:
    Opening unconditionally spawns duplicate tabs on every cron fire.
 3. Mention the file path so the engineer can re-open or share it.
 4. Replace `master @ <SHA>` in the header with the current
-   `git rev-parse --short tezos/master` value.
+   `git rev-parse --short origin/master` value.
 
 The `<meta>` refresh interval (900s) is tuned to the recommended
 15-minute cron cadence; keep the two in sync if either changes.
@@ -226,7 +226,7 @@ The `<meta>` refresh interval (900s) is tuned to the recommended
 
 Master and the engineer's stacked branches may have moved since the
 last fetch. When the engineer asks for a status update, run
-`git fetch tezos` first if more than a few minutes have passed since
+`git fetch origin` first if more than a few minutes have passed since
 the last fetch — `diverged_commits_count` is computed server-side, so
 the GitLab numbers are fresh, but the local view used for any
 follow-up rebase advice is not.
