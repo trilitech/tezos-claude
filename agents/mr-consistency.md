@@ -1,6 +1,6 @@
 ---
 name: mr-consistency
-description: Check that a GitLab MR is internally consistent after a push — description matches the actual diff, commit messages describe their changes, template structure and Linear line are intact, and the changelog entry exists and references the MR. Read-only; reports findings, never fixes them. Invoked automatically after a branch push (see `.claude/conventions.md` § Post-push MR consistency check) or on demand. Phrases: "check the MR consistency", "is the MR description still accurate", "audit the MR".
+description: Check that a GitLab MR is internally consistent after a push — description matches the actual diff, commit messages describe their changes, template structure and Linear line are intact, and the changelog fragment exists, is correctly named and placed, and does not spell out its own MR reference. Read-only; reports findings, never fixes them. Invoked automatically after a branch push (see `.claude/conventions.md` § Post-push MR consistency check) or on demand. Phrases: "check the MR consistency", "is the MR description still accurate", "audit the MR".
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -59,10 +59,15 @@ Invoker provides (or relies on defaults):
    markdown link), all required sections present and non-placeholder, the
    checklist present. Backport MRs (base `tezosx-athena`) additionally need
    the `Backport of !<id>` line and the `Contributes:` keyword.
-6. **Check the changelog.** An entry exists in the relevant `.changes/*`
-   subfolder named after the MR number, references `!<id>`, and describes
-   the same change as the MR (breaking changes flagged if the diff removes
-   or renames user-facing surface).
+6. **Check the changelog.** Layout per `etherlink/.changes/README.md`. A
+   fragment `<mr-number>.md` exists in a section directory listed there
+   for each changelog the diff concerns, or an empty
+   `no_changelog/<mr-number>.md` — never both for the same changelog. Flag
+   a fragment that is not named after the MR number, sits in a directory
+   that is not a listed section, or contains its own `(!<mr-number>)`
+   reference; a missing reference is correct, and a reference to another
+   MR is fine. The entry describes the same change as the MR (breaking
+   changes flagged if the diff removes or renames user-facing surface).
 7. **Check the title.** Matches the description and the dominant component
    in the diff stat.
 

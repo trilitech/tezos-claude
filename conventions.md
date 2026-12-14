@@ -58,11 +58,19 @@ one closest to the component being modified) with the name being the
 MR number on Gitlab. So first you need to create the MR on Gitlab
 get the number and use it for the changelog entry.
 
+`etherlink/.changes/README.md` is the source of truth for the layout:
+the fragment is `etherlink/.changes/<changelog>/<section>/<mr-number>.md`,
+and an MR that needs no entry adds an empty
+`etherlink/.changes/<changelog>/no_changelog/<mr-number>.md` instead.
+Check the fragment with
+`etherlink/scripts/changelog.sh <changelog> check <mr-number>`.
+
 Each entry must:
 
-- **Link to the MR.** Include the `!<id>` reference on the
-  line so readers can jump from the changelog back to the discussion
-  and diff.
+- **Not write its own `(!<id>)` reference.** The file name carries the
+  MR number; the reference is appended to every bullet when the release
+  is assembled, and `changelog.sh check` rejects a fragment that spells
+  it out. Referring to *another* MR in the text is fine.
 - **Be descriptive and flag breaking changes explicitly.** Describe
   what changed from the user's perspective, not which file moved. If
   the change is breaking (removed/renamed CLI flag, RPC schema bump,
